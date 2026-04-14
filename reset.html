@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Reset</title>
+<style>
+body{height:100vh;display:flex;justify-content:center;align-items:center;
+background:#1f2937;font-family:Segoe UI}
+.box{background:white;padding:30px;width:350px;border-radius:15px;text-align:center}
+input,button{width:100%;padding:12px;margin:8px}
+button{background:#2563eb;color:white;border:none;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Reset Password</h2>
+<input id="email" placeholder="Email">
+<button onclick="reset()">Send Reset Link</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js"></script>
+<script>
+firebase.initializeApp({apiKey:"KEY",authDomain:"DOMAIN"});
+function reset(){
+firebase.auth().sendPasswordResetEmail(email.value)
+.then(()=>alert("Email sent"))
+.catch(e=>alert(e.message));
+}
+</script>
+</body>
+</html>

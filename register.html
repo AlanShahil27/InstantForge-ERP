@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register | InstantForge</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#0f172a;
+  font-family:Inter, Segoe UI;
+}
+.card{
+  background:white;
+  width:380px;
+  padding:32px;
+  border-radius:16px;
+  box-shadow:0 20px 40px rgba(0,0,0,.25);
+}
+h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+input,select,button{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+  font-size:15px;
+}
+input,select{
+  border:1px solid #d1d5db;
+}
+button{
+  background:#16a34a;
+  color:white;
+  border:none;
+  font-weight:600;
+  cursor:pointer;
+}
+p{
+  text-align:center;
+}
+a{
+  color:#16a34a;
+  text-decoration:none;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Create Account</h2>
+
+  <!-- Extra user details -->
+  <input id="name" placeholder="Full Name">
+  <input id="business" placeholder="Business Name">
+  <select id="industry">
+    <option value="">Select Industry</option>
+    <option>Retail</option>
+    <option>Textile</option>
+    <option>Electronics</option>
+    <option>Food & Beverage</option>
+  </select>
+
+  <!-- Auth details -->
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password (min 6 characters)">
+
+  <button onclick="register()">Create Account</button>
+  <p><a href="login.html">Back to login</a></p>
+</div>
+
+<!-- 🔥 FIREBASE CDN (PLAIN HTML SAFE) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+/* 🔑 Firebase Configuration */
+const firebaseConfig = {
+  apiKey: "AIzaSyDK29ySvU2cZPzf3RJCCryA6XGMR4qgLmE",
+  authDomain: "instantforge-a46f5.firebaseapp.com",
+  projectId: "instantforge-a46f5",
+  storageBucket: "instantforge-a46f5.appspot.com",
+  messagingSenderId: "298603880286",
+  appId: "1:298603880286:web:7a09912dc84bf0733179cf"
+};
+
+/* 🔥 Initialize Firebase */
+firebase.initializeApp(firebaseConfig);
+
+/* Services */
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* ✅ REGISTER FUNCTION (UPDATED) */
+function register(){
+  const name = document.getElementById("name").value.trim();
+  const business = document.getElementById("business").value.trim();
+  const industry = document.getElementById("industry").value;
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!name || !business || !industry || !email || !password){
+    alert("Please fill all fields.");
+    return;
+  }
+
+  auth.createUserWithEmailAndPassword(email, password)
+    .then(cred => {
+      return db.collection("users").doc(cred.user.uid).set({
+        name: name,
+        business: business,
+        industry: industry,
+        email: email,
+        createdAt: new Date()
+      });
+    })
+    .then(() => {
+      alert("Account created successfully! Please login.");
+      window.location.href = "login.html";
+    })
+    .catch(error => {
+      if (error.code === "auth/email-already-in-use") {
+        alert("This email is already registered. Please login instead.");
+        window.location.href = "login.html";
+      } 
+      else if (error.code === "auth/weak-password") {
+        alert("Password must be at least 6 characters.");
+      } 
+      else if (error.code === "auth/invalid-email") {
+        alert("Please enter a valid email address.");
+      } 
+      else {
+        alert(error.message);
+      }
+    });
+}
+</script>
+
+</body>
+</html>

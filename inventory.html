@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Inventory | InstantForge</title>
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background:#f8fafc;
+}
+.nav{
+  background:#0f172a;
+  color:white;
+  padding:16px;
+  display:flex;
+  justify-content:space-between;
+}
+.container{
+  max-width:900px;
+  margin:40px auto;
+}
+.card{
+  background:white;
+  padding:24px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+  margin-bottom:30px;
+}
+input,button{
+  padding:10px;
+  margin:6px 0;
+  border-radius:8px;
+}
+input{
+  border:1px solid #d1d5db;
+  width:100%;
+}
+button{
+  background:#4f46e5;
+  color:white;
+  border:none;
+  cursor:pointer;
+  padding:10px 18px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  padding:12px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:left;
+}
+th{
+  background:#f1f5f9;
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <b>InstantForge ERP</b>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+
+  <!-- ADD STOCK -->
+  <div class="card">
+    <h2>Add Stock</h2>
+    <input id="product" placeholder="Product Name">
+    <input id="qty" type="number" placeholder="Quantity">
+    <input id="sellerRate" type="number" placeholder="Seller Rate (Buying Price)">
+    <input id="customerRate" type="number" placeholder="Customer Rate (Selling Price)">
+    <button onclick="addStock()">Add Stock</button>
+  </div>
+
+  <!-- INVENTORY LIST -->
+  <div class="card">
+    <h2>Your Inventory</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Seller Rate</th>
+          <th>Customer Rate</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryList"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- 🔥 FIREBASE CDN -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyDK29ySvU2cZPzf3RJCCryA6XGMR4qgLmE",
+  authDomain: "instantforge-a46f5.firebaseapp.com",
+  projectId: "instantforge-a46f5"
+});
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* 🔒 Protect page */
+auth.onAuthStateChanged(user => {
+  if (!user) {
+    window.location.href = "login.html";
+  } else {
+    loadInventory(user.uid);
+  }
+});
+
+/* ✅ Add Stock (FINAL SAFE VERSION) */
+function addStock(){
+  const productName = product.value.trim();
+  const quantity = Number(qty.value);
+  const seller = Number(sellerRate.value);
+  const customer = Number(customerRate.value);
+
+  if(!productName || quantity<=0 || seller<=0 || customer<=0){
+    alert("Please enter valid values");
+    return;
+  }
+
+  if(customer <= seller){
+    alert("Customer rate must be greater than seller rate");
+    return;
+  }
+
+  db.collection("inventory").add({
+    uid: auth.currentUser.uid,
+    product: productName,
+    quantity: quantity,
+    sellerRate: seller,
+    customerRate: customer,
+    createdAt: firebase.firestore.Timestamp.now()
+  });
+
+  product.value="";
+  qty.value="";
+  sellerRate.value="";
+  customerRate.value="";
+}
+
+/* 📥 Load Inventory (REAL-TIME & SAFE) */
+function loadInventory(uid){
+  db.collection("inventory")
+    .where("uid","==",uid)
+    .orderBy("createdAt","desc")
+    .onSnapshot(snapshot => {
+      inventoryList.innerHTML = "";
+
+      snapshot.forEach(doc => {
+        const d = doc.data();
+
+        inventoryList.innerHTML += `
+          <tr>
+            <td>${d.product}</td>
+            <td>${d.quantity}</td>
+            <td>₹${d.sellerRate}</td>
+            <td>₹${d.customerRate}</td>
+          </tr>`;
+      });
+    });
+}
+
+/* 🚪 Logout */
+function logout(){
+  auth.signOut().then(()=>{
+    window.location.href="login.html";
+  });
+}
+</script>
+
+</body>
+</html>

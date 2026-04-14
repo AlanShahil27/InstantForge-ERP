@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Profile | InstantForge</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Inter,Segoe UI,Arial;
+  background:#f8fafc;
+  display:flex;
+  height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:#0f172a;
+  color:white;
+  padding:24px;
+}
+.sidebar a{
+  display:block;
+  padding:12px;
+  color:#cbd5f5;
+  text-decoration:none;
+  border-radius:10px;
+  margin-bottom:8px;
+}
+.sidebar a.active,.sidebar a:hover{
+  background:#1e293b;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  display:flex;
+  justify-content:center;
+  padding:28px;
+}
+.content{
+  max-width:600px;
+  width:100%;
+}
+
+/* CARD */
+.card{
+  background:white;
+  padding:24px;
+  border-radius:16px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+p{
+  font-size:16px;
+  margin:12px 0;
+}
+b{
+  color:#0f172a;
+}
+button{
+  background:#ef4444;
+  color:white;
+  border:none;
+  padding:10px 18px;
+  border-radius:10px;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>InstantForge</h2>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="inventory.html">Inventory</a>
+  <a href="billing.html">Billing</a>
+  <a href="reports.html">Reports</a>
+  <a href="profile.html" class="active">Profile</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+<div class="content">
+
+<h1>Account Details</h1>
+
+<div class="card">
+  <p><b>Name:</b> <span id="name">Loading...</span></p>
+  <p><b>Email:</b> <span id="email">Loading...</span></p>
+  <p><b>Business Name:</b> <span id="business">Not set</span></p>
+  <p><b>Industry:</b> <span id="industry">Not set</span></p>
+
+  <button onclick="logout()">Logout</button>
+</div>
+
+</div>
+</div>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyDK29ySvU2cZPzf3RJCCryA6XGMR4qgLmE",
+  authDomain: "instantforge-a46f5.firebaseapp.com",
+  projectId: "instantforge-a46f5"
+});
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+/* 🔒 Protect Page */
+auth.onAuthStateChanged(user=>{
+  if(!user){
+    window.location.href="login.html";
+  }else{
+    loadProfile(user);
+  }
+});
+
+/* ✅ LOAD PROFILE DATA (CORRECT WAY) */
+function loadProfile(user){
+  email.innerText = user.email;
+
+  db.collection("users").doc(user.uid).get()
+    .then(doc=>{
+      if(doc.exists){
+        const d = doc.data();
+        name.innerText = d.name || "Not set";
+        business.innerText = d.business || "Not set";
+        industry.innerText = d.industry || "Not set";
+      }else{
+        name.innerText = "Not set";
+      }
+    });
+}
+
+/* 🚪 Logout */
+function logout(){
+  auth.signOut().then(()=>{
+    window.location.href="login.html";
+  });
+}
+</script>
+
+</body>
+</html>
